@@ -16,6 +16,13 @@ import fin_primitives as fp
 CLOSE = np.linspace(100.0, 110.0, 50)
 LIMIT = 1 << 24
 
+# Pyodide (emscripten) cannot start processes, so the abort checks that need one are skipped
+# there. On its 32-bit usize, ints at or above 2**32 are refused even earlier, as OverflowError.
+needs_processes = pytest.mark.skipif(
+    sys.platform == "emscripten", reason="emscripten cannot start processes"
+)
+WIDE_USIZE = sys.maxsize > 2**32
+
 
 @pytest.mark.parametrize(
     "key,params",
@@ -27,6 +34,7 @@ LIMIT = 1 << 24
         ("sma", (LIMIT + 1,)),
     ],
 )
+@needs_processes
 def test_oversized_param_is_a_value_error(key, params):
     code = (
         "import numpy as np, fin_primitives as fp\n"
@@ -45,6 +53,7 @@ def test_oversized_param_is_a_value_error(key, params):
     assert "too large" in p.stdout
 
 
+@needs_processes
 def test_every_indicator_rejects_oversized_int_params():
     """All catalogue indicators, each integer parameter set to 2**40 in turn (one subprocess)."""
     code = r'''
@@ -76,9 +85,11 @@ print("BAD", bad[:20], len(bad))
 
 
 def test_streaming_classes_bound_period():
+    sizes = [LIMIT + 1] + ([2**40] if WIDE_USIZE else [])
     for cls in (fp.PySMA, fp.PyEMA, fp.PyRSI):
-        with pytest.raises(ValueError, match="too large"):
-            cls("x", 2**40)
+        for n in sizes:
+            with pytest.raises(ValueError, match="too large"):
+                cls("x", n)
 
 
 def test_normal_periods_still_work():
@@ -92,8 +103,9 @@ def test_scale_factors_are_not_bounded_like_windows():
     """`annualization` sizes nothing, so one-second bars (31,536,000 a year) still work."""
     out = fp.compute("historical_volatility", CLOSE, 20, 365 * 24 * 3600)
     assert np.isfinite(np.asarray(out, dtype="float64")[-1])
-    with pytest.raises(ValueError, match="too large"):
-        fp.compute("historical_volatility", CLOSE, 20, 2**32)
+    if WIDE_USIZE:  # on a 32-bit usize, 2**32 is refused earlier, as OverflowError
+        with pytest.raises(ValueError, match="too large"):
+            fp.compute("historical_volatility", CLOSE, 20, 2**32)
 
 
 ALTERNATING = [1e18 if i % 2 else 1e-18 for i in range(60)]
