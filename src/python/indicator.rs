@@ -88,11 +88,29 @@ impl PyIndicator {
     }
 
     fn step(&mut self, bar: &BarInput) -> PyResult<Option<Decimal>> {
-        self.signal()
-            .update(bar)
+        let signal = self.signal();
+        guarded(|| signal.update(bar))
+            .map_err(PyValueError::new_err)?
             .map(value_or_none)
             .map_err(fin_err)
     }
+}
+
+/// Runs one indicator update, turning a Rust panic into an error message.
+///
+/// Exact decimal arithmetic panics on overflow ("Multiplication overflowed", "Division by
+/// zero") when accepted but extreme inputs meet, e.g. a bar of 1e18 after one of 1e-18. Unwound
+/// into Python, that panic is `pyo3_runtime.PanicException`, a `BaseException` that
+/// `except Exception` misses; here it becomes the same `ValueError` as any other bad row.
+fn guarded<T>(f: impl FnOnce() -> T) -> Result<T, String> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|payload| {
+        let msg = payload
+            .downcast_ref::<&str>()
+            .map(|s| (*s).to_string())
+            .or_else(|| payload.downcast_ref::<String>().cloned())
+            .unwrap_or_else(|| "panic".to_string());
+        format!("arithmetic error ({msg}): the input values are too extreme for exact decimal math")
+    })
 }
 
 fn bar_from(
@@ -363,7 +381,9 @@ impl PyIndicator {
                     get(&open, "open")?,
                     get(&volume, "volume")?,
                 );
-                let v = signal.update(&bar).map_err(|e| format!("row {i}: {e}"))?;
+                let v = guarded(|| signal.update(&bar))
+                    .and_then(|r| r.map_err(|e| e.to_string()))
+                    .map_err(|e| format!("row {i}: {e}"))?;
                 let f = value_or_none(v).map_or(f64::NAN, decimal_to_f64);
                 out.extend_from_slice(&f.to_ne_bytes());
             }

@@ -1,0 +1,22 @@
+# Dependency and security updates: Rust crates, the Python package's build/test tooling,
+# and the GitHub Actions the workflows use. Weekly, grouped, so the queue stays small.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      cargo:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /python
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
