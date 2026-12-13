@@ -51,8 +51,8 @@ jobs:
           - { os: musllinux, runner: ubuntu-24.04, target: x86_64, test: false, floor: "3.9", manylinux: musllinux_1_2 }
           - { os: musllinux, runner: ubuntu-24.04-arm, target: aarch64, test: false, floor: "3.10", manylinux: musllinux_1_2 }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           architecture: ${{ matrix.os == 'windows' && 'x64' || null }}
@@ -87,7 +87,7 @@ jobs:
           "'
       - name: Test the wheel on CPython ${{ matrix.floor }} (oldest tested)
         if: matrix.test
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.floor }}
       - name: Install and run the tests (${{ matrix.floor }})
@@ -102,7 +102,7 @@ jobs:
           cd python && ../$PY -m pytest -q
       - name: Test the wheel on CPython 3.13
         if: matrix.test
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - name: Install and run the tests (3.13, with polars and pandas-ta-classic)
@@ -116,7 +116,7 @@ jobs:
           $PY -m pip install pytest numpy pandas polars "pandas-ta-classic==0.9.0"
           $PY -m pip install --no-index --find-links python/dist fin-primitives
           cd python && ../$PY -m pytest -q
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheel-${{ matrix.os }}-${{ matrix.target }}
           path: python/dist/*.whl
@@ -133,11 +133,11 @@ jobs:
         include:
           - { python: "3.14", pyodide: "314.0.7" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Install pyodide-build and the Pyodide cross-build environment
@@ -179,7 +179,7 @@ jobs:
           pip install pytest numpy pandas
           pip install --no-index --find-links python/dist fin-primitives
           cd python && python -m pytest -q
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheel-pyemscripten-wasm32
           path: python/dist/*.whl
@@ -188,14 +188,14 @@ jobs:
   sdist:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build sdist
         uses: PyO3/maturin-action@v1
         with:
           working-directory: python
           command: sdist
           args: --out dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: python/dist/*.tar.gz
@@ -212,7 +212,7 @@ jobs:
     permissions:
       id-token: write # trusted publishing
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
@@ -252,10 +252,10 @@ jobs:
     permissions:
       id-token: write # trusted publishing
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: wheel-pyemscripten-wasm32
           path: dist
