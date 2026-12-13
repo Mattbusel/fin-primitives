@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-The latest minor release of the 3.x line gets fixes. Fixes ship as a patch release of the
+The latest minor release of the 4.x line gets fixes. Fixes ship as a patch release of the
 Rust crate and the Python package at once (they share one version number).
 
 | version | supported |
 |---|---|
-| 3.9.x | yes |
-| < 3.9 | no; upgrade to the latest 3.x (no breaking changes within 3.x) |
+| 4.0.x | yes |
+| < 4.0 | no; upgrade to the latest 4.x |
 
 ## Reporting a vulnerability
 

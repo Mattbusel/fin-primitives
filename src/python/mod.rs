@@ -452,6 +452,7 @@ impl PySMA {
     /// Create a new `PySMA`; raises `ValueError` on invalid input.
     #[new]
     pub fn new(name: &str, period: usize) -> PyResult<Self> {
+        let period = args::check_int_param(period, "period")?;
         let inner = Sma::new(name, period).map_err(|e| PyValueError::new_err(e.to_string()))?;
         Ok(Self { inner })
     }
@@ -493,6 +494,7 @@ impl PyEMA {
     /// Create a new `PyEMA`; raises `ValueError` on invalid input.
     #[new]
     pub fn new(name: &str, period: usize) -> PyResult<Self> {
+        let period = args::check_int_param(period, "period")?;
         let inner = Ema::new(name, period).map_err(|e| PyValueError::new_err(e.to_string()))?;
         Ok(Self { inner })
     }
@@ -534,6 +536,7 @@ impl PyRSI {
     /// Create a new `PyRSI`; raises `ValueError` on invalid input.
     #[new]
     pub fn new(name: &str, period: usize) -> PyResult<Self> {
+        let period = args::check_int_param(period, "period")?;
         let inner = Rsi::new(name, period).map_err(|e| PyValueError::new_err(e.to_string()))?;
         Ok(Self { inner })
     }

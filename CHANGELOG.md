@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [4.0.2] - 2026-12-12
+
+### Security
+- Python bindings: an oversized integer parameter no longer aborts the interpreter. Indicator
+  constructors pre-allocate buffers sized by their periods, so a period such as `2**40` made the
+  allocation fail and Rust aborted the whole Python process ("memory allocation of N bytes
+  failed"), which no `try`/`except` can catch; with one integer parameter at `2**40`, 553 of 743
+  indicators did this, including `sma`, `atr` and `PySMA`. Near `2**63` the same path raised
+  pyo3's `PanicException` ("capacity overflow"), a `BaseException` that `except Exception`
+  misses. Period, window and count parameters are now capped at `2**24` (`MAX_INT_PARAM`) and
+  raise `ValueError` above it; `u32` scale factors (percentage thresholds, `annualization`) only
+  have to fit in `u32`.
+- Python bindings: accepted but extreme inputs (a bar of 1e18 after one of 1e-18, or 0 then 1e20)
+  overflowed exact decimal arithmetic in 57 indicators and surfaced as `PanicException`. Indicator
+  updates now run under `catch_unwind` and raise `ValueError("row i: ...")` like any other bad row.
+
+### Changed
+- SECURITY.md: the supported line is 4.0.x.
+- Cargo.lock: serde_json 1.0.151 -> 1.0.157 (dev-dependency; RUSTSEC-2026-0649, -0650, -0659).
+- Dependabot (cargo, pip, github-actions) and a CodeQL workflow (rust, python, actions).
+
 ## [4.0.1] - 2026-11-20 (Rust crate)
 
 ### Changed

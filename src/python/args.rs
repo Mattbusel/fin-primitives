@@ -185,8 +185,27 @@ fn named<T>(a: &Bound<'_, PyAny>, r: PyResult<T>, name: &str) -> PyResult<T> {
     })
 }
 
-/// Integer parameter (`usize`).
-pub(crate) fn arg_usize(args: &[Bound<'_, PyAny>], i: usize, name: &str) -> PyResult<usize> {
+/// Largest integer parameter (a period, window, lag or count) accepted from Python.
+///
+/// Indicator constructors pre-allocate buffers sized by their periods. Without a bound, a
+/// period such as `2**40` makes the allocator fail, and Rust aborts the whole Python process
+/// ("memory allocation of N bytes failed"), which no `try`/`except` can catch; a period near
+/// `2**63` panics with "capacity overflow" (`PanicException`, which `except Exception` misses).
+/// 2**24 bars is about 32 years of one-minute bars on a 24/7 market, far above any real window.
+pub(crate) const MAX_INT_PARAM: usize = 1 << 24;
+
+/// Rejects an integer parameter above [`MAX_INT_PARAM`] with a `ValueError`.
+pub(crate) fn check_int_param(v: usize, name: &str) -> PyResult<usize> {
+    if v > MAX_INT_PARAM {
+        return Err(PyValueError::new_err(format!(
+            "parameter `{name}` = {v} is too large (the limit is {MAX_INT_PARAM})"
+        )));
+    }
+    Ok(v)
+}
+
+/// Any non-negative integer that fits in `usize` (no [`MAX_INT_PARAM`] bound).
+fn arg_uint(args: &[Bound<'_, PyAny>], i: usize, name: &str) -> PyResult<usize> {
     let a = arg(args, i)?;
     if a.is_instance_of::<PyBool>()
         || !a.is_instance_of::<PyInt>() && a.hasattr("__index__").ok() != Some(true)
@@ -198,9 +217,18 @@ pub(crate) fn arg_usize(args: &[Bound<'_, PyAny>], i: usize, name: &str) -> PyRe
     named(a, a.extract::<usize>(), name)
 }
 
+/// Integer parameter (`usize`, at most [`MAX_INT_PARAM`]).
+pub(crate) fn arg_usize(args: &[Bound<'_, PyAny>], i: usize, name: &str) -> PyResult<usize> {
+    check_int_param(arg_uint(args, i, name)?, name)
+}
+
 /// Integer parameter (`u32`).
+///
+/// Every `u32` parameter in the catalogue is a scale factor (a percentage threshold or
+/// `historical_volatility`'s `annualization`), never a buffer size, so it is not held to
+/// [`MAX_INT_PARAM`]: annualizing one-second bars takes 31,536,000. It only has to fit in `u32`.
 pub(crate) fn arg_u32(args: &[Bound<'_, PyAny>], i: usize, name: &str) -> PyResult<u32> {
-    let v = arg_usize(args, i, name)?;
+    let v = arg_uint(args, i, name)?;
     u32::try_from(v).map_err(|_| PyValueError::new_err(format!("parameter `{name}` is too large")))
 }
 
@@ -249,6 +277,9 @@ pub(crate) fn arg_string(args: &[Bound<'_, PyAny>], i: usize, name: &str) -> PyR
 pub(crate) fn arg_usize4(args: &[Bound<'_, PyAny>], i: usize, name: &str) -> PyResult<[usize; 4]> {
     let a = arg(args, i)?;
     let v: Vec<usize> = named(a, a.extract::<Vec<usize>>(), name)?;
+    for &x in &v {
+        check_int_param(x, name)?;
+    }
     <[usize; 4]>::try_from(v).map_err(|v| {
         PyValueError::new_err(format!("parameter `{name}` needs 4 ints, got {}", v.len()))
     })
