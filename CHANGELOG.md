@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [4.0.3] - 2026-12-14
+
+Python package only (the Rust crate is unchanged).
+
+### Added
+- `fin_primitives.pro`: an optional client for fin-primitives Pro (https://fin.tensorust.com),
+  hosted compute on your own data with the same indicators: universe backtests, parameter
+  sweeps with probabilistic and deflated Sharpe ratios, portfolio VaR/CVaR (historical,
+  parametric, Cornish-Fisher, component) and factor betas, signal monitors with webhook alerts,
+  and run history. Pass a dict of DataFrames, a long DataFrame, CSV text or an https URL you
+  control; no market data is sold or bundled. Standard library only, imported only when you
+  use it; needs `FIN_PRIMITIVES_PRO_KEY` (free and paid plans at https://fin.tensorust.com/#pricing).
+  Nothing else in the package changes.
+
 ## [4.0.2] - 2026-12-12
 
 ### Security
