@@ -45,6 +45,16 @@ def test_sweep_request_shape():
     assert body["grid"] == {"n": [7, 14]} and body["data"] == bars and "rank_by" not in body
 
 
+def test_new_options_are_sent_only_when_set():
+    c, seen = _client({})
+    c.sweep({"entry": "e", "exit": "x"}, {"n": [1]}, data_url="https://example.test/b.csv", walk_forward=4, oos_fraction=0.3)
+    body = seen[0][2]
+    assert body["walk_forward"] == {"folds": 4} and body["oos_fraction"] == 0.3
+    c.optimize(data_url="https://example.test/b.csv", method="risk_parity", max_weight=0.1)
+    method, url, body, _ = seen[1]
+    assert url.endswith("op=optimize") and body == {"data_url": "https://example.test/b.csv", "method": "risk_parity", "max_weight": 0.1}
+
+
 def test_errors_carry_status():
     c, _ = _client(status=403)
     with pytest.raises(pro.ProError) as e:

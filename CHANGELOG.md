@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [4.0.4] - 2026-12-14
+
+Python package only (the Rust crate is unchanged).
+
+### Added
+- `fin_primitives.pro`: `Client.optimize` (HRP, risk parity, minimum variance, maximum Sharpe),
+  `benchmark` and `monte_carlo` on `backtest`, `oos_fraction` and `walk_forward` on `sweep`, and
+  `Client.run_csv` for any stored run.
+
 ## [4.0.3] - 2026-12-14
 
 Python package only (the Rust crate is unchanged).

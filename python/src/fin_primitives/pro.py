@@ -4,14 +4,16 @@ hosted compute on your own data.
 The library computes indicators on your machine. Pro runs the heavy work for you:
 
 - ``backtest``: a rule-based strategy over a whole universe in one call (Sharpe, Sortino,
-  drawdown, trades, equity curve, per-symbol results);
+  drawdown, trades, equity curve, per-symbol results), with a benchmark and Monte Carlo;
 - ``sweep``: a parameter grid, with the probabilistic and deflated Sharpe ratio of every
-  combination, so the best result is judged against everything else that was tried;
+  combination, so the best result is judged against everything else that was tried, and
+  out-of-sample or walk-forward validation of the selection;
+- ``optimize``: HRP, risk parity, minimum variance or maximum Sharpe weights;
 - ``risk``: historical, parametric and Cornish-Fisher VaR/CVaR, component VaR and factor
   betas for your positions;
 - ``signals`` and monitors: rule state on the last bar, and scheduled checks that post new
   entries and exits to your webhook;
-- run history.
+- run history, and any stored run as CSV (``run_csv``).
 
 Pro sells compute, not market data: send your own bars (a pandas DataFrame, a dict of
 DataFrames, CSV text or bar arrays) or an https URL you control. Rules are expressions over
@@ -155,11 +157,19 @@ class Client:
             raise ValueError("pass data or data_url")
         return self._req("POST", f"/api/fin/run?op={op}", body)
 
-    def backtest(self, strategy: dict, data: Any = None, data_url: Optional[str] = None, periods_per_year: Optional[float] = None, top: Optional[int] = None) -> dict:
-        return self._run("backtest", data, data_url, {"strategy": strategy, "periods_per_year": periods_per_year, "top": top})
+    def backtest(self, strategy: dict, data: Any = None, data_url: Optional[str] = None, benchmark: Optional[str] = None, monte_carlo: Optional[int] = None, periods_per_year: Optional[float] = None, top: Optional[int] = None) -> dict:
+        """``benchmark``: a symbol in the data to compare against (alpha, beta, tracking error,
+        information ratio). ``monte_carlo``: block-bootstrap paths for outcome percentiles."""
+        return self._run("backtest", data, data_url, {"strategy": strategy, "benchmark": benchmark, "monte_carlo": monte_carlo, "periods_per_year": periods_per_year, "top": top})
 
-    def sweep(self, strategy: dict, grid: Dict[str, List[Any]], data: Any = None, data_url: Optional[str] = None, rank_by: Optional[str] = None, periods_per_year: Optional[float] = None, top: Optional[int] = None) -> dict:
-        return self._run("sweep", data, data_url, {"strategy": strategy, "grid": grid, "rank_by": rank_by, "periods_per_year": periods_per_year, "top": top})
+    def sweep(self, strategy: dict, grid: Dict[str, List[Any]], data: Any = None, data_url: Optional[str] = None, rank_by: Optional[str] = None, oos_fraction: Optional[float] = None, walk_forward: Optional[int] = None, periods_per_year: Optional[float] = None, top: Optional[int] = None) -> dict:
+        """``oos_fraction``: hold back the last part of the data, choose on the rest, score on it.
+        ``walk_forward``: number of anchored folds, each choosing on earlier bars only."""
+        return self._run("sweep", data, data_url, {"strategy": strategy, "grid": grid, "rank_by": rank_by, "oos_fraction": oos_fraction, "walk_forward": {"folds": walk_forward} if walk_forward else None, "periods_per_year": periods_per_year, "top": top})
+
+    def optimize(self, data: Any = None, data_url: Optional[str] = None, method: str = "hrp", max_weight: Optional[float] = None, symbols: Optional[List[str]] = None, lookback: Optional[int] = None) -> dict:
+        """Long-only weights: ``hrp``, ``risk_parity``, ``min_variance``, ``max_sharpe`` or ``equal``."""
+        return self._run("optimize", data, data_url, {"method": method, "max_weight": max_weight, "symbols": symbols, "lookback": lookback})
 
     def risk(self, positions: List[dict], data: Any = None, data_url: Optional[str] = None, factors: Optional[List[str]] = None, levels: Optional[List[float]] = None, horizon: Optional[int] = None, lookback: Optional[int] = None) -> dict:
         return self._run("risk", data, data_url, {"positions": positions, "factors": factors, "levels": levels, "horizon": horizon, "lookback": lookback})
@@ -172,6 +182,16 @@ class Client:
 
     def get_run(self, run_id: str) -> dict:
         return self._req("GET", "/api/fin/run?id=" + urllib.parse.quote(run_id))
+
+    def run_csv(self, run_id: str, part: Optional[str] = None) -> str:
+        """A stored run as CSV text (``part``: equity, symbols, sweep, risk, optimize or signals)."""
+        q = "/api/fin/run?format=csv&id=" + urllib.parse.quote(run_id) + (f"&part={urllib.parse.quote(part)}" if part else "")
+        req = urllib.request.Request(self.url + q, headers={"Authorization": f"Bearer {self.key}", "User-Agent": "fin-primitives-pro-python"})
+        try:
+            with self._open(req, self.timeout) as r:
+                return r.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            raise ProError(e.code, "request failed") from None
 
     def monitors(self) -> dict:
         return self._req("GET", "/api/fin/monitor")
