@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Docs: new project site at https://mattbusel.github.io/fin-primitives/ ("One RSI. Everywhere."), with install box, linked proof numbers and structured data; new social preview card.
 ## [4.0.4] - 2026-12-14
 
 Python package only (the Rust crate is unchanged).
