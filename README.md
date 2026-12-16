@@ -1,4 +1,4 @@
-# fin-primitives: your trading code probably can't agree with itself
+# fin-primitives: One RSI. Everywhere.
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
@@ -7,23 +7,34 @@ English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국�
 [![CI](https://github.com/Mattbusel/fin-primitives/actions/workflows/ci.yml/badge.svg)](https://github.com/Mattbusel/fin-primitives/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Most trading code computes the same indicator more than one way and never notices. In a 73.5K-star stock tool, the screener, the alerts and the report each had their own RSI, and on the same 200-bar series one said oversold (26.36) while the others said neutral (50.19) ([the merged fix moved all three onto this crate](https://github.com/ZhuLinsen/daily_stock_analysis/pull/2537)). fin-primitives is one implementation of 700+ indicators, matched to TA-Lib to 2e-11 or better on 22 shared indicators, with exact decimal prices that refuse bad values. Python teams already run it without writing a line of Rust: that 73.5K-star Python project now ships it as a runtime dependency.
+**An indicator computed three ways *is three indicators.*** Most trading code computes the same indicator three ways and never notices. fin-primitives is one implementation of 700+ indicators, matched to TA-Lib, with exact decimal prices that refuse bad values, plus order book, Greeks and risk limits. One Rust core, Python wheels with no dependencies, and a 77,000-star stock tool already ships it.
 
-- Rejects bad prices, like a negative one.
-- Rolls trades into candles.
-- Runs an order book.
-- Prices options with Greeks.
-- Checks drawdown and equity limits.
+| **36,040** | **77,409★** | **2e-11** | **20 of 20** |
+|---|---|---|---|
+| [PyPI downloads in the last month (pypistats)](https://pypistats.org/packages/fin-primitives) | [daily_stock_analysis ships it as a runtime dependency](https://github.com/ZhuLinsen/daily_stock_analysis/pull/2537) | [agreement with TA-Lib on 22 shared indicators](https://github.com/Mattbusel/fin-primitives/blob/main/docs/python-validation.md) | [popular trading repos audited disagreed with the textbook](https://github.com/Mattbusel/fin-primitives) |
 
-**Why it exists.** An indicator computed three ways is three indicators. The fix is one implementation that every part of a codebase (and every language it is written in) calls.
+```sh
+pip install fin-primitives
+```
 
-**Why this instead of TA-Lib or pandas-ta.** TA-Lib's numbers are the reference, but it needs a C library installed before `pip install` works. pandas-ta on PyPI today is only the 0.4.x betas, which require Python 3.12 or later and pin `numba==0.61.2` (checked Nov 20 2026); 0.3.14b0, the version most `requirements.txt` files still name, is gone. fin-primitives matches TA-Lib to 2e-11 or better on 22 shared indicators, ships abi3 wheels for Python 3.9 and up with no dependencies of its own (Linux, macOS, Windows, musl, WebAssembly), and `from fin_primitives import ta` keeps pandas-ta's function names.
+`from fin_primitives import ta` keeps pandas-ta's function names · abi3 wheels for Python 3.9+, Linux, macOS, Windows, musl, WebAssembly · no C library to install
 
-**Why today.** `pip install fin-primitives` or `cargo add fin-primitives`, and `indicator-diff` tells you in one command whether the RSI you already have is Wilder's.
+**Already done.**
 
-**Who it is for:** trading bots, screeners and backtests in Python or Rust whose indicators feed a decision, and anyone porting one between the two.
+- **A 77,000-star stock tool runs on it.** daily_stock_analysis's screener, alerts and report each had their own RSI; on one 200-bar series one said oversold (26.36) and the others neutral (50.19). [The merged fix](https://github.com/ZhuLinsen/daily_stock_analysis/pull/2537) moved all three onto fin-primitives.
+- **It checked 20 popular trading repos. All 20 disagreed.** Every one differs from the textbook value somewhere; 13 use a formula that never converges to Wilder's. The most common, a simple-average RSI, lands on the other side of 30 or 70 on 92 bars of the standard series.
+- **Matched to TA-Lib to 2e-11.** On the 22 indicators both implement, with one documented formula per indicator instead of a switch for every variant.
+- **Python without the C build.** abi3 wheels for Python 3.9 and up with no dependencies of their own, on Linux, macOS, Windows, musl and WebAssembly. 36,040 downloads last month.
+- **Prices that refuse to be wrong.** Exact decimals reject a negative or malformed price at the door instead of propagating NaN into a decision.
+- **More than indicators.** Candles from trades, an order book, option pricing with Greeks, drawdown and equity limits: the primitives a trading system is built from.
 
-**Trade-offs, on purpose:** prices are exact decimals that reject bad values instead of propagating NaN; one documented formula per indicator (Wilder's where Wilder defined it) rather than a switch for every variant.
+**Where this goes.**
+
+- **One numeric truth across a whole firm.** Research in Python, execution in Rust, the same number in both. Built so a port never changes a verdict.
+- **indicator-diff as the CI gate for quant code.** A build that fails when your RSI stops being Wilder's.
+- **The market-math layer open source standardizes on.** It is already inside one of GitHub's most-starred finance tools.
+
+Project site: https://mattbusel.github.io/fin-primitives/
 
 ## Install
 
