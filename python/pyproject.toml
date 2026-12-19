@@ -51,6 +51,7 @@ indicator-diff = "fin_primitives.indicator_diff:main"
 Homepage = "https://fin-primitives.vercel.app/"
 Repository = "https://github.com/Mattbusel/fin-primitives"
 Documentation = "https://github.com/Mattbusel/fin-primitives/blob/main/docs/python.md"
+"Hosted (Pro)" = "https://fin.tensorust.com/?channel=pypi"
 Changelog = "https://github.com/Mattbusel/fin-primitives/blob/main/CHANGELOG.md"
 
 [tool.maturin]
