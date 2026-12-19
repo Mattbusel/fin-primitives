@@ -91,7 +91,7 @@ libm = "0.2.11"
 # Interop with other trading crates, each optional and off by default.
 ta = { version = "0.5", optional = true, default-features = false }
 yata = { version = "0.7", optional = true, default-features = false }
-wickra-core = { version = "1", optional = true, default-features = false }
+wickra-core = { version = "2", optional = true, default-features = false }
 arrow-array = { version = "60", optional = true, default-features = false }
 arrow-schema = { version = "60", optional = true, default-features = false }
 # tokio: runtime for the async_signals pipeline (optional, `async` feature, off by default)
@@ -108,7 +108,7 @@ rust_decimal_macros = "1"
 # proptest: property-based testing, required for algorithmic correctness guarantees
 proptest = "1"
 tokio = { version = "1.40", features = ["full", "test-util"] }
-criterion = { version = "0.5", features = ["async_tokio"] }
+criterion = { version = "0.8", features = ["async_tokio"] }
 serde_json = "1"
 # ta-lib: native Rust port of TA-Lib, the reference for tests/talib_parity.rs (tests only; needs Rust 1.88)
 ta-lib = "0.8"
