@@ -36,6 +36,8 @@ pip install fin-primitives
 
 Project site: https://mattbusel.github.io/fin-primitives/
 
+Run hosted portfolio backtests, parameter sweeps and signal monitors on your own data with [fin-primitives Pro](https://fin.tensorust.com/). [Start free](https://fin.tensorust.com/api/checkout?product=fin&plan=free&channel=crate) · [Get Pro](https://fin.tensorust.com/api/checkout?product=fin&plan=pro&channel=crate).
+
 ## Install
 
 ```bash
