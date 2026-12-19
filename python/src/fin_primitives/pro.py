@@ -22,7 +22,7 @@ indicator names from :func:`fin_primitives.catalogue`::
     from fin_primitives import pro
 
     client = pro.Client()   # reads FIN_PRIMITIVES_PRO_KEY; free and paid plans at
-                            # https://fin.tensorust.com/#pricing
+                            # https://fin.tensorust.com/api/checkout?product=fin&plan=free&channel=pypi
     result = client.sweep(
         data=frames,        # {"AAPL": df, "MSFT": df, ...} with close (and high/low/open/volume) columns
         strategy={
@@ -51,7 +51,7 @@ __all__ = ["Client", "ProError", "bars_payload", "PRICING_URL"]
 
 DEFAULT_URL = "https://fin.tensorust.com"
 KEY_ENV = "FIN_PRIMITIVES_PRO_KEY"
-PRICING_URL = "https://fin.tensorust.com/#pricing"
+PRICING_URL = "https://fin.tensorust.com/api/checkout?product=fin&plan=free&channel=pypi"
 
 
 class ProError(Exception):
