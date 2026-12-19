@@ -1,5 +1,7 @@
 # fin-primitives for Python
 
+For team portfolios, hosted backtests, parameter sweeps and signal monitoring, [start fin-primitives Pro free](https://fin.tensorust.com/api/checkout?product=fin&plan=free&channel=pypi).
+
 Trading indicators computed in exact decimal arithmetic by the
 [fin-primitives](https://github.com/Mattbusel/fin-primitives) Rust crate. All 743 of them
 (RSI, EMA, SMA, MACD, Bollinger, ATR, ADX, VWAP, Ichimoku, SuperTrend and the rest) through
